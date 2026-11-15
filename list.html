@@ -877,19 +877,37 @@ var QC=(()=>{var S=(t,n)=>()=>{try{return n||t((n={exports:{}}).exports,n),n.exp
     var nm = myName();
     $("foot").innerHTML = !view && nm ? "Changing it as " + esc(nm) + " ·<button id=\"notyou\">Not you?</button>" : "";
     var ny = $("notyou"); if (ny) ny.onclick = function () { askName(function () { render(); }, true); };
+    needName();
   }
+
+  // ✏️ links: their name the moment the list opens (Evan, Nov 14: "they must
+  // put their name in, so it knows who is editing it") — and from then
+  // they're in the sharer's 🔗 INVITE LINK box. A 🔒 link doesn't ask.
+  var asking = false, registered = false;
+  function needName() {
+    if (!S || S.off || !S.canEdit || asking || sheet) return;
+    if (!myName()) {
+      asking = true;
+      askName(function () { asking = false; register(); render(); }, false, true);
+      return;
+    }
+    if (!S.me) register();
+  }
+  // On the list as this name (a change of nothing — the server notes who).
+  function register() { if (registered) return; registered = true; send("apply", { ops: [] }); }
 
   // ── sheets ──
   var sheet = null;
   // onCancel (✕ / tapping outside): return false to stay open. z: stacked
-  // over another sheet (the name, over an item).
-  function openSheet(cls, build, onCancel, z) {
+  // over another sheet (the name, over an item). noClose: no ✕ at all (the
+  // name a ✏️ link needs before anything).
+  function openSheet(cls, build, onCancel, z, noClose) {
     busy.sheet = true;
     document.body.classList.add("locked");
     var scrim = document.createElement("div"); scrim.className = "scrim";
     var el = document.createElement("div"); el.className = "isheet " + cls; el.setAttribute("role", "dialog");
     if (z) { scrim.style.zIndex = z - 1; el.style.zIndex = z; }
-    el.innerHTML = '<button class="coin" aria-label="Cancel"></button><div class="iscroll"></div><div class="ifoot"></div>';
+    el.innerHTML = (noClose ? "" : '<button class="coin" aria-label="Cancel"></button>') + '<div class="iscroll"></div><div class="ifoot"></div>';
     document.body.appendChild(scrim); document.body.appendChild(el);
     requestAnimationFrame(function () { scrim.classList.add("open"); el.classList.add("open"); });
     var me = { el: el, body: el.querySelector(".iscroll"), foot: el.querySelector(".ifoot"), refresh: null, closing: false };
@@ -906,20 +924,23 @@ var QC=(()=>{var S=(t,n)=>()=>{try{return n||t((n={exports:{}}).exports,n),n.exp
     me.cancel = function () { if (onCancel && onCancel() === false) return; me.close(); };
     // A tap outside does nothing — only ✕ and Done close it, like the app (and
     // an iPhone's second "click" after the tap that opened it lands here).
-    el.querySelector(".coin").addEventListener("click", me.cancel);
+    if (!noClose) el.querySelector(".coin").addEventListener("click", me.cancel);
     sheet = me;
     build(me);
     return me;
   }
 
   // Their name, once (the app knows who you are; a link has to ask).
-  function askName(then, force) {
+  // required: the list just opened — no ✕, a name before anything.
+  function askName(then, force, required) {
     var have = myName();
     if (have && !force) { then(have); return; }
     var prev = sheet;
+    var host = esc(S && S.host ? firstName(S.host) : "they");
     var s = openSheet("short name", function (s) {
       s.body.innerHTML = '<div class="ihead"><h2>' + (force ? "Your name" : "What's your name?") + '</h2><button class="dpill" id="nmok"><i>✓</i><span>Done</span></button></div>' +
-        '<p class="sub">So ' + esc(S && S.host ? firstName(S.host) : "they") + ' sees who changed it.</p><input id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name" enterkeyhint="done">';
+        '<p class="sub">' + (required ? "So " + host + " knows who's changing the list." : "So " + host + " sees who changed it.") + '</p>' +
+        '<input id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name" enterkeyhint="done">';
       var input = s.el.querySelector("#nm"); input.value = have;
       // Focused now, while the tap that asked is still going (iOS raises the
       // keyboard only then) — and once more after the slide, to be sure.
@@ -938,7 +959,7 @@ var QC=(()=>{var S=(t,n)=>()=>{try{return n||t((n={exports:{}}).exports,n),n.exp
     }, function () {
       // ✕ on the name: back to the sheet under it, if there was one.
       setTimeout(function () { if (prev && !prev.closing) { sheet = prev; busy.sheet = true; document.body.classList.add("locked"); } }, 0);
-    }, 41);
+    }, 41, !!required);
   }
 
   // ── an item's sheet (ItemDetailSheet): name, ★, Done · NOTES · SUB-ITEMS ──
