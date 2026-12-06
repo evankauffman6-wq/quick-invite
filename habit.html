@@ -153,27 +153,27 @@
   .flame.flicker { animation: flicker .9s ease-in-out infinite alternate; }
   @keyframes bob { from { transform: none; } to { transform: translateY(var(--bob, -3px)) scale(1.05); } }
   @keyframes flicker { from { transform: rotate(-3deg) scale(1); } to { transform: rotate(3deg) scale(1.07); } }
-  @media (prefers-reduced-motion: reduce) { .halo, .ember, .sparkle, .sweep, .star, .spin, .flame, .rise, .strip, .cpage { animation: none !important; } .ember { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .halo, .ember, .sparkle, .sweep, .star, .spin, .flame, .rise, .strip, .cpage, .live i { animation: none !important; } .ember { opacity: 0; } }
 
-  /* Under the card: today (live), and what it is. */
+  /* Inside the card (Dec 6 — Evan picked "A · Inside the card"): Today and
+     the routine / the words, in the tier's glass (posterTheme strip). */
+  .ppanel { border-radius: 14px; padding: 12px; margin-top: 8px; border: 1px solid transparent; }
+  .ppanel .k { font-size: 10px; font-weight: 900; letter-spacing: 1.2px; }
+  .ptoday { display: flex; align-items: center; gap: 12px; }
+  .pmark { width: 44px; height: 44px; border-radius: 22px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; box-sizing: border-box; }
+  .ptoday .big { font-size: 17px; font-weight: 900; line-height: 1.2; margin-top: 1px; }
+  .ptoday .sub { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+  .psteps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 10px; margin-top: 8px; }
+  .psteps .st { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; font-weight: 700; line-height: 1.3; min-width: 0; word-break: break-word; }
+  .psteps .bx { width: 18px; height: 18px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; box-sizing: border-box; }
+  .psteps .hd { grid-column: 1 / -1; font-size: 10px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+  .pquote { margin-top: 7px; font-size: 17px; font-weight: 800; line-height: 1.4; word-break: break-word; }
+
+  /* The link's off / no-connection cards. */
   .card { background: #fff; border-radius: 22px; box-shadow: 0 14px 40px rgba(27, 42, 58, 0.12), 0 2px 6px rgba(27, 42, 58, 0.05); padding: 18px 18px 16px; }
   .hero-off { text-align: center; padding-top: 24px; }
   .badge { width: 66px; height: 66px; border-radius: 33px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 32px; background: var(--navy-06); color: var(--navy); border: 1px solid var(--navy-12); }
   h1 { margin: 4px 0 0; font-size: 27px; line-height: 1.15; font-weight: 800; color: var(--navy); letter-spacing: -.4px; word-break: break-word; }
-  .kick { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: 1.1px; color: var(--navy-45); margin: 0 0 10px 2px; }
-  .kick .grow { flex: 1; }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .steps li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 13px; background: #F7F9FB; font-size: 15px; font-weight: 600; color: var(--ink); }
-  .steps li .box { width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--accent-16); background: #fff; flex: none; }
-  .steps li.head { background: none; padding: 8px 2px 0; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--navy-45); text-transform: uppercase; }
-  .quote { position: relative; padding: 16px 18px 16px 22px; border-radius: 16px; background: var(--accent-09); border: 1px solid var(--accent-16); font-size: 18px; font-weight: 700; color: var(--navy); line-height: 1.4; }
-  .quote::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 4px; background: var(--accent); }
-  .today { display: flex; align-items: center; gap: 14px; }
-  .today .mark { width: 50px; height: 50px; border-radius: 25px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; background: #F1F4F8; color: var(--navy-45); }
-  .today .mark.done { background: var(--green); color: #fff; box-shadow: 0 8px 18px rgba(39, 174, 96, .3); }
-  .today .mark.wait { background: #fff; box-shadow: inset 0 0 0 2.5px var(--accent); color: var(--accent); }
-  .today .big { font-size: 19px; font-weight: 800; color: var(--navy); line-height: 1.2; }
-  .today .sub { margin-top: 3px; font-size: 14px; font-weight: 600; color: var(--navy-45); }
   .muted { color: var(--navy-45); font-weight: 600; font-size: 14.5px; line-height: 1.5; margin: 10px 0 0; text-align: center; }
   .link { display: inline-block; margin-top: 14px; padding: 10px 16px; border-radius: 999px; background: var(--navy-06); border: 1px solid var(--navy-12); font: inherit; font-size: 14px; font-weight: 700; color: var(--navy); cursor: pointer; }
   .skel { height: 14px; border-radius: 8px; background: linear-gradient(90deg, #EEF2F6, #F7F9FB, #EEF2F6); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
@@ -200,7 +200,9 @@ var QH=(()=>{var P=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
 (function () {
   var API = "https://uaefsjazxqhtchxcjjyd.supabase.co/functions/v1/invite-link";
   var token = (new URLSearchParams(location.search).get("h") || "").trim();
-  var POLL_MS = 60000;
+  var KEY = "sb_publishable_A7WgMmMqQPsn0TZDNwrJwQ_ZYei8n4s"; // the app's public key (Realtime)
+  // A slow check behind the live line — a dropped connection, midnight.
+  var POLL_MS = 5 * 60000;
 
   function store(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   var key = store("quick-invite-key") || "";
@@ -406,7 +408,8 @@ var QH=(()=>{var P=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     return out;
   }
 
-  function posterHtml(s, h, today) {
+  // `inner(T, accent)` — the panels drawn inside the card, under its charts.
+  function posterHtml(s, h, today, inner) {
     var p = QH.posterOf(h, today);
     var look = h.look || {};
     var accent = QH.accentOf(s.settings) || "#1B4F72";
@@ -463,12 +466,13 @@ var QH=(()=>{var P=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
         monthHtml(h, ym, today, p, T, slideNext) + '</div>' +
       (picked ? stripHtml(h, picked, today, p, T, accent) : "") +
       chartsHtml(month, accent, ym, today, T.chart) +
+      (inner ? inner(T, accent) : "") +
       (line ? '<div class="ppill" style="background:' + T.pill + ';color:' + T.pillText + ';' + (T.pillBorder ? "border:1px solid " + T.pillBorder + ";" : "") + '">' + esc(line) + '</div>' : "") +
       '<div class="pdate" style="color:' + T.sub + '">' + esc(date) + '</div>' +
       '</section>';
   }
 
-  // ── Under the card ──
+  // ── Inside the card, under its charts: Today (live), then what it is ──
   // When it's next on, from tomorrow (two weeks out at most).
   function nextDue(s, owner, since, today) {
     for (var i = 1; i <= 14; i++) {
@@ -477,41 +481,53 @@ var QH=(()=>{var P=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     }
     return null;
   }
-  // Today, live.
-  function todayHtml(s, owner, since, today) {
+  // A panel in the tier's glass (the tapped day's strip colors).
+  function panel(T, body) {
+    var tone = T.strip || {};
+    return '<div class="ppanel" style="background:' + (tone.panel || "rgba(27,79,114,0.045)") + ';border-color:' + (tone.border || "transparent") + '">' + body + '</div>';
+  }
+  function kick(T, words) { return '<div class="k" style="color:' + T.sub + '">' + esc(words) + '</div>'; }
+  // ✓ in the tier's own button colors (go), else its plain ring.
+  function markStyle(T, on) {
+    var t = (T.strip || {})[on ? "go" : "plain"] || {};
+    return on ? "background:" + t.bg + ";color:" + t.text + ";" + (t.glow ? "box-shadow:" + t.glow + ";" : "")
+      : "background:" + t.bg + ";border:2px solid " + (t.border || "transparent") + ";color:" + t.text + ";";
+  }
+  function todayPanel(s, owner, since, today, T) {
     var line = QH.personLine(s.settings, owner, since, today);
     var times = owner.tickTimes || {};
     var at = times[today] ? new Date(times[today]) : null;
     var atWords = at && !isNaN(at.getTime()) ? at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
     var resting = (owner.restDays || []).indexOf(today) >= 0;
-    var mark, big, sub;
+    var mark, on = false, big, sub = "";
     if (line.done) {
-      mark = '<div class="mark done">✓</div>'; big = "Done today";
-      sub = atWords ? "Checked off at " + atWords : s.host + " checked it off";
+      on = true; mark = "✓"; big = atWords ? "Done at " + atWords : "Done today";
     } else if (resting || !line.due) {
       var nd = nextDue(s, owner, since, today);
-      mark = '<div class="mark">' + (resting ? "😴" : "–") + '</div>'; big = resting ? "Rest day today" : "Not on today";
-      sub = nd ? "Next: " + weekday(nd) : "Nothing coming up soon";
+      mark = resting ? "😴" : "–"; big = resting ? "Rest day today" : "Not on today";
+      sub = nd ? "Next: " + weekday(nd) : "";
     } else if (line.cap > 1 && line.ticks) {
-      mark = '<div class="mark wait">' + line.ticks + '</div>'; big = line.ticks + " of " + line.cap + " today";
-      sub = (atWords ? "Last one at " + atWords + " · " : "") + "not done yet";
+      mark = String(line.ticks); big = line.ticks + " of " + line.cap + " today";
+      sub = atWords ? "Last one at " + atWords : "";
     } else {
-      mark = '<div class="mark wait">·</div>'; big = "Not done yet today";
-      sub = "This page updates by itself";
+      mark = "·"; big = "Not done yet";
     }
-    return '<section class="card' + (drawn ? "" : " rise") + '"><div class="kick"><span class="grow">TODAY</span><span class="live"><i></i>LIVE</span></div>' +
-      '<div class="today">' + mark + '<div><div class="big">' + esc(big) + '</div><div class="sub">' + esc(sub) + '</div></div></div></section>';
+    return panel(T, '<div class="ptoday"><span class="pmark" style="' + markStyle(T, on) + '">' + esc(mark) + '</span><div>' + kick(T, "TODAY") +
+      '<div class="big" style="color:' + T.text + '">' + esc(big) + '</div>' + (sub ? '<div class="sub" style="color:' + T.sub + '">' + esc(sub) + '</div>' : "") + '</div></div>');
   }
-  // What it is, in its own words: a routine's steps, an affirmation's sentence.
-  function whatHtml(about) {
+  // What it is, in its own words: a routine's steps (ticked once today's
+  // done — its last step is what ticks it), an affirmation's sentence.
+  function whatPanel(about, T, doneToday) {
     if (about.type === "checklist" && about.steps.length) {
-      return '<section class="card' + (drawn ? "" : " rise") + '"><div class="kick">📋  THE ROUTINE</div><ul class="steps">' +
+      var n = about.steps.filter(function (x) { return !x.header; }).length;
+      return panel(T, kick(T, "THE ROUTINE · " + n + (n === 1 ? " STEP" : " STEPS")) + '<div class="psteps">' +
         about.steps.map(function (st) {
-          return st.header ? '<li class="head">' + esc(st.text) + '</li>' : '<li><span class="box"></span><span>' + esc(st.text) + '</span></li>';
-        }).join("") + '</ul></section>';
+          return st.header ? '<div class="hd" style="color:' + T.sub + '">' + esc(st.text) + '</div>'
+            : '<div class="st" style="color:' + T.text + '"><span class="bx" style="' + markStyle(T, doneToday) + '">' + (doneToday ? "✓" : "") + '</span><span>' + esc(st.text) + '</span></div>';
+        }).join("") + '</div>');
     }
     if (about.type === "affirmation" && about.affirmation) {
-      return '<section class="card' + (drawn ? "" : " rise") + '"><div class="kick">💬  THE WORDS</div><div class="quote">' + esc(about.affirmation) + '</div></section>';
+      return panel(T, kick(T, "THE WORDS") + '<div class="pquote" style="color:' + T.text + '">“' + esc(about.affirmation) + '”</div>');
     }
     return "";
   }
@@ -532,9 +548,10 @@ var QH=(()=>{var P=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     var since = owner.since || s.since;
     var h = QH.posterHabit(s.settings, owner, since);
     var about = QH.aboutHabit(s.settings);
+    var doneToday = QH.personLine(s.settings, owner, since, today).done;
     document.title = s.host + "'s habit: " + s.title + " · Quick";
     wrap.innerHTML = '<div class="top"><span class="who">' + esc(s.host + "'s habit") + '</span><span class="live"><i></i>LIVE</span></div>' +
-      posterHtml(s, h, today) + todayHtml(s, owner, since, today) + whatHtml(about) +
+      posterHtml(s, h, today, function (T) { return todayPanel(s, owner, since, today, T) + whatPanel(about, T, doneToday); }) +
       '<div class="foot">This page updates by itself — bookmark it to check back.<br><b>QUICK</b></div>';
     drawn = true;
     slideNext = null;
@@ -590,10 +607,57 @@ var QH=(()=>{var P=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
       '<p class="muted">Check your signal and try again.</p>' +
       '<div><button class="link" onclick="location.reload()">Try again</button></div></main>';
   });
-  // Live: every minute while it's on screen, and the moment it's back.
+  // LIVE (Dec 6 — Evan: "send a signal to check when that habit gets
+  // changed"): the server pings this link's own channel on every change
+  // (docs/habit-link-days.sql, habit_link_ping → Realtime); the page reads
+  // again only then. The ping carries nothing. Connected only while the page
+  // is on screen; a dropped line comes back (2 s, 4 s … a minute), and reads
+  // once it's back in case it missed one.
+  var WS = "wss://uaefsjazxqhtchxcjjyd.supabase.co/realtime/v1/websocket?apikey=" + encodeURIComponent(KEY) + "&vsn=1.0.0";
+  var sock = null, beat = null, ref = 0, retry = 0, retryT = null, pingT = null;
+  function listen() {
+    if (sock || document.visibilityState !== "visible") return;
+    var me;
+    try { me = new WebSocket(WS); } catch (e) { return; }
+    sock = me;
+    me.onopen = function () {
+      if (retry > 0) refresh().catch(function () {});
+      retry = 0;
+      me.send(JSON.stringify({ topic: "realtime:habit-link:" + token, event: "phx_join", ref: String(++ref),
+        payload: { config: { broadcast: { self: false }, presence: { enabled: false }, private: false } } }));
+      beat = setInterval(function () {
+        if (me.readyState === 1) me.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(++ref) }));
+      }, 25000);
+    };
+    me.onmessage = function (e) {
+      var m;
+      try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (!m || m.event !== "broadcast") return;
+      clearTimeout(pingT);
+      pingT = setTimeout(function () { refresh().catch(function () {}); }, 250);
+    };
+    me.onclose = function () {
+      clearInterval(beat); beat = null;
+      if (sock !== me) return; // let go on purpose
+      sock = null;
+      if (document.visibilityState === "visible") {
+        clearTimeout(retryT);
+        retryT = setTimeout(listen, Math.min(60000, 2000 * Math.pow(2, retry++)));
+      }
+    };
+    me.onerror = function () { try { me.close(); } catch (x) { /* closing */ } };
+  }
+  function quiet() {
+    clearTimeout(retryT);
+    var s = sock;
+    sock = null;
+    clearInterval(beat); beat = null;
+    if (s) { try { s.close(); } catch (x) { /* closing */ } }
+  }
+  listen();
   setInterval(function () { if (document.visibilityState === "visible") refresh().catch(function () {}); }, POLL_MS);
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") refresh().catch(function () {});
+    if (document.visibilityState === "visible") { refresh().catch(function () {}); listen(); } else quiet();
   });
 })();
 </script>
