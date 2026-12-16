@@ -20,7 +20,8 @@
 <style>
   :root {
     --navy: #1B4F72;
-    --accent: #3498DB;            /* the app's list accent when it has no look (utils/cardAccent) */
+    --accent: #3498DB;            /* the list's color (paintLook) — the app's blue when it has no look */
+    --a0a: #3498DB0A; --a14: #3498DB14; --a55: #3498DB55; --a88: #3498DB88; /* …see-through, as the app lays it on */
     --green: #27AE60;
     --gold: #F0A500;
     --red: #E74C3C;
@@ -64,9 +65,30 @@
   }
   .flabel.after { margin-top: 20px; }
   .titleRow { display: flex; align-items: center; margin-bottom: 4px; }
-  .icon { width: 56px; height: 56px; border-radius: 28px; border: 2.5px solid transparent; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex: none; }
+  .icon { position: relative; width: 56px; height: 56px; border-radius: 28px; border: 2.5px solid transparent; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex: none; }
   .icon i { width: 46px; height: 46px; border-radius: 23px; background: var(--accent); color: #fff; font-style: normal;
-            font-size: 21px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+            font-size: 21px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  /* The icon picker (ListIconPicker.js): tap the circle → its ring pulses,
+     the colors show under the title and the emojis over the keyboard. */
+  .icon b { position: absolute; right: -2.5px; bottom: -2.5px; width: 20px; height: 20px; border-radius: 10px; background: #fff; border: .5px solid rgba(27, 79, 114, .25);
+            font-size: 10px; font-weight: 400; display: flex; align-items: center; justify-content: center; }
+  .icon.on { border-color: var(--accent); animation: ringpulse 650ms ease-in-out infinite alternate; }
+  .icon.on b { display: none; }
+  @keyframes ringpulse { to { transform: scale(1.08); } }
+  .icon i.pop { animation: glyphpop 420ms cubic-bezier(.34, 1.9, .64, 1); }
+  @keyframes glyphpop { from { transform: scale(.55); } to { transform: none; } }
+  /* (16px, or iOS zooms the page in on it) */
+  .iconIn { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; outline: none; font-size: 16px; }
+  .strip { display: flex; align-items: center; gap: 10px; overflow-x: auto; margin: 0 0 4px; padding: 4px 6px 18px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .strip::-webkit-scrollbar, .ebar::-webkit-scrollbar { display: none; }
+  .cdot { flex: none; width: 28px; height: 28px; border-radius: 14px; color: #fff; font-size: 14px; font-weight: 800; line-height: 1;
+          display: flex; align-items: center; justify-content: center; animation: dotin 260ms cubic-bezier(.34, 1.56, .64, 1) both; }
+  .cdot.on { border: 2.5px solid var(--navy); }
+  @keyframes dotin { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+  .ebar { position: fixed; left: 0; right: 0; bottom: var(--kb); z-index: 15; height: calc(54px + env(safe-area-inset-bottom)); padding: 0 8px env(safe-area-inset-bottom);
+          background: #F4F6F9; border-top: .5px solid rgba(17, 20, 24, .15); display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ebar button { flex: none; width: 40px; height: 40px; border-radius: 10px; font-size: 25px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  .ebar button.on { background: rgba(27, 79, 114, .12); }
   .titleTxt { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: var(--ink); word-break: break-word; }
   .vhint { font-size: 11px; font-style: italic; color: rgba(27, 79, 114, .5); margin: -2px 0 10px; }
 
@@ -92,7 +114,7 @@
   .emptyMsg { font-size: 13px; font-style: italic; color: rgba(27, 79, 114, .5); padding: 6px 2px; }
 
   /* ── the items card + rows (CDM 2137-2163) ── */
-  .card { border-radius: 16px; padding: 8px 10px; border-left: 3px solid var(--accent); background: rgba(52, 152, 219, .04); position: relative; }
+  .card { border-radius: 16px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--a0a); position: relative; }
   .card:empty { display: none; }
   .r { position: relative; display: flex; align-items: center; padding: 5px 0; border-radius: 8px;
        -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; will-change: transform; }
@@ -130,8 +152,9 @@
   .hx { font-size: 15px; font-weight: 600; color: #B6BEC6; margin-left: 10px; padding: 6px 4px; flex: none; line-height: 1; }
   .r.h .ren { font-size: 15px; font-weight: 800; color: var(--navy); }
   /* The new item's ghost (ItemComposer GhostRow). */
-  .r.g { border: 1.5px dashed rgba(52, 152, 219, .33); background: rgba(52, 152, 219, .08); border-radius: 10px; padding: 8px; margin: 3px 0; cursor: grab; touch-action: pan-y; }
-  .r.g .chk { border: 2px dashed rgba(52, 152, 219, .55); }
+  .r.g { border: 1.5px dashed var(--a55); background: var(--a14); border-radius: 10px; padding: 8px; margin: 3px 0; cursor: grab; touch-action: pan-y; }
+  .r.g .chk { border: 2px dashed var(--a88); }
+  .r.g.lift { background: linear-gradient(var(--a14), var(--a14)), #fff; }
   .gt { flex: 1; min-width: 0; font-size: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gt.ph { color: #9AA6B2; }
   .caret { display: inline-block; width: 2px; height: 17px; background: var(--accent); vertical-align: -3px; margin: 0 1px; animation: blink 1s steps(1) infinite; }
@@ -154,12 +177,14 @@
   .bar input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 16px; color: var(--ink); height: 100%; }
   .bar input::placeholder { color: #9AA6B2; }
   .hchip { height: 32px; padding: 0 11px; border-radius: 16px; border: 1.5px solid var(--navy); color: var(--navy); font-size: 12px; font-weight: 800; margin-right: 6px; flex: none; transition: opacity 150ms; }
-  .plus { width: 38px; height: 38px; border-radius: 19px; background: var(--navy); color: #fff; font-size: 24px; font-weight: 500; line-height: 1; flex: none;
-          display: flex; align-items: center; justify-content: center; transition: opacity 150ms, transform 200ms; }
+  /* Tap = add; hold and slide = carry a blank item to its spot (plusHold). */
+  .plus { position: relative; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+          width: 38px; height: 38px; border-radius: 19px; background: var(--navy); color: #fff; font-size: 24px; font-weight: 500; line-height: 1; flex: none;
+          display: flex; align-items: center; justify-content: center; transition: transform 300ms cubic-bezier(.34, 1.56, .64, 1); }
+  .plus.held { z-index: 20; transition: none; }
   .plus i { font-style: normal; display: block; transition: transform 260ms; margin-top: -2px; }
   .plus.spin i { transform: rotate(90deg); }
   .bar.empty .hchip { opacity: .35; }
-  .bar.empty .plus { opacity: .35; transform: scale(.85); }
 
   /* ── sheets (the item sheet, the name sheet) ── */
   .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); opacity: 0; transition: opacity 220ms; z-index: 30; }
@@ -257,11 +282,11 @@
 
 <script>
 /* The app's own checklist rules — built from utils/ by docs/build-list-page.js; don't edit here. */
-var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(n){throw e=0,n}};var F=x((Rt,H)=>{function et(t){return(Array.isArray(t)?t:[]).map(n=>({id:String(n.id),spaceId:n.spaceId?String(n.spaceId):"",title:typeof n.title=="string"&&n.title?n.title:"Shared list",createdAt:n.createdAt||null,role:n.role==="owner"?"owner":"member",shared:!0,linkOn:!!n.linkOn,members:(Array.isArray(n.members)?n.members:[]).map(s=>({id:String(s.id),name:s.name||"Member",role:s.role==="owner"?"owner":"member"})),...Array.isArray(n.parties)?{parties:n.parties.map(s=>({id:String(s.id),notify:s.notify!==!1,hidden:!!s.hidden,role:s.role==="watching"?"watching":"doing",pickedRole:s.pickedRole==="watching"?"watching":s.pickedRole==="doing"?"doing":s.role==="watching"?"watching":"doing",canEdit:s.canEdit!==!1,canTick:s.canTick!==!1,canShare:s.canShare!==!1,notifyTicks:s.notifyTicks!==!1}))}:{},items:(Array.isArray(n.items)?n.items.slice():[]).map(s=>({id:String(s.id),text:typeof s.text=="string"?s.text:"",completed:!!s.completed,completedBy:s.completed&&s.completedBy?String(s.completedBy):null,completedAt:s.completed&&s.completedAt?String(s.completedAt):null,...s.completed&&s.completedBy&&s.completedByName?{completedByName:String(s.completedByName)}:{},highlighted:!!s.highlighted,position:Number(s.position)||0,...s.header?{header:!0}:{},notes:typeof s.notes=="string"?s.notes:"",subItems:Array.isArray(s.subItems)?s.subItems:[]})).sort((s,o)=>s.position-o.position||(s.id<o.id?-1:1))}))}function nt(t){let e=t.length;if(e===0)return[];let n=new Array(e).fill(1),s=new Array(e).fill(-1),o=0;for(let l=1;l<e;l++){for(let c=0;c<l;c++)t[c]<t[l]&&n[c]+1>n[l]&&(n[l]=n[c]+1,s[l]=c);n[l]>n[o]&&(o=l)}let i=[];for(let l=o;l!==-1;l=s[l])i.unshift(l);return i}var k=1e3;function st(t,e,n){let s=new Map,o=0;for(;o<t.length;){if(e.has(t[o].id)){o++;continue}let i=o;for(;i<t.length&&!e.has(t[i].id);)i++;let l=o>0?n(t[o-1].id):null,c=i<t.length?n(t[i].id):null,d=i-o;for(let u=0;u<d;u++){let a;l!==null&&c!==null?a=l+(c-l)*(u+1)/(d+1):l!==null?a=l+k*(u+1):c!==null?a=c-k*(d-u):a=k*(u+1),s.set(t[o+u].id,a)}o=i}return s}function ot(t,e){let n=Array.isArray(t)?t:[],s=Array.isArray(e)?e:[],o=new Map(n.map(r=>[r.id,r])),i=new Set(s.map(r=>r.id)),l=[];for(let r of n)i.has(r.id)||l.push({op:"remove",id:r.id});for(let r of s){let g=o.get(r.id);if(!g)continue;let f={};(g.text||"")!==(r.text||"")&&(f.text=r.text||""),!!g.completed!=!!r.completed&&(f.completed=!!r.completed),!!g.highlighted!=!!r.highlighted&&(f.highlighted=!!r.highlighted),(g.notes||"")!==(r.notes||"")&&(f.notes=r.notes||""),JSON.stringify(g.subItems||[])!==JSON.stringify(r.subItems||[])&&(f.subItems=Array.isArray(r.subItems)?r.subItems:[]),Object.keys(f).length&&l.push({op:"update",id:r.id,fields:f})}let c=s.filter(r=>o.has(r.id)),d=new Map(n.map((r,g)=>[r.id,g])),u=new Set(nt(c.map(r=>d.get(r.id))).map(r=>c[r].id)),h=st(s,u,r=>{let g=o.get(r);return g&&Number(g.position)||0});for(let r of s)o.has(r.id)?u.has(r.id)||l.push({op:"move",id:r.id,position:h.get(r.id)}):l.push({op:"add",tempId:r.id,text:r.text||"",completed:!!r.completed,position:h.get(r.id),...r.header?{header:!0}:{},...r.notes?{notes:r.notes}:{},...Array.isArray(r.subItems)&&r.subItems.length?{subItems:r.subItems}:{}});return l}function p(t){return!!(t&&t.header)}function M(t){let e=[],n=[],s=()=>{e.push(...n.filter(o=>!o.completed&&o.highlighted),...n.filter(o=>!o.completed&&!o.highlighted),...n.filter(o=>o.completed)),n=[]};for(let o of t||[])p(o)?(s(),e.push(o)):n.push(o);return s(),e}function R(t,e){return M((t||[]).map(n=>n.id===e&&!p(n)?{...n,completed:!n.completed}:n))}function it(t,e,n){let s=(t||[]).find(o=>o&&o.id===e);return!s||p(s)||!!s.completed==!!n?t:R(t,e)}function lt(t,e,n){return M((t||[]).map(s=>s.id!==e||p(s)?s:{...s,highlighted:n===void 0?!s.highlighted:!!n}))}function $(t){return(t||[]).filter(e=>e&&!p(e))}function rt(t){let e=new Map,n=null;for(let s of t||[])p(s)?(n={done:0,total:0},e.set(s.id,n)):n&&(n.total+=1,s.completed&&(n.done+=1));return e}function ct(t,e){let n=e instanceof Set?e:new Set(e||[]),s=[],o=!1;for(let i of t||[])p(i)?(o=n.has(i.id),s.push(i)):(!o||i.ghost)&&s.push(i);return s}function dt(t){let e=$(t);return e.length>0&&e.every(n=>n.completed)}function ut(t){let e=JSON.stringify(t),n=5381;for(let s=0;s<e.length;s++)n=(n<<5)+n+e.charCodeAt(s)|0;return String(n>>>0)}H.exports={normalizeSharedLists:et,diffItems:ot,hashLists:ut,flipAndSink:R,setDoneAndSink:it,starAndFloat:lt,isHeaderItem:p,countableItems:$,isListComplete:dt,sectionCounts:rt,visibleItems:ct,tierSegments:M}});var j=x(($t,q)=>{var{isHeaderItem:_}=F(),E="__ghost__",v="__top__";function L(t){let e=t||[],n=-1;e.forEach((o,i)=>{_(o)&&(n=i)});let s=n+1;for(let o=n+1;o<e.length;o++)e[o].completed||(s=o+1);return s}function D(t,e){if(e===v)return 0;if(e){let n=(t||[]).findIndex(s=>s.id===e);if(n>=0)return n+1}return L(t)}function at(t,e){let n=(t||[]).slice();return n.splice(D(t,e),0,{id:E,ghost:!0}),n}function ft(t){let e=t.findIndex(n=>n.id===E);return e<0?{items:t,afterId:void 0}:{items:t.filter(n=>n.id!==E),afterId:e===0?v:t[e-1].id}}function ht(t,e,n){let s=(t||[]).slice();return s.splice(D(t,e),0,n),s}function gt(t,e,n){if(t==null||t===v)return t;let s=n||[];if(s.some(a=>a&&a.id===t))return t;let o=e||[],i=o.findIndex(a=>a&&a.id===t);if(i<0)return null;let l=o[i],c=a=>!!a&&(a.text||"")===(l.text||"")&&_(a)===_(l);if(c(s[i]))return s[i].id;let d=new Set(o.map(a=>a&&a.id)),u=s.find(a=>c(a)&&!d.has(a.id));return u?u.id:null}q.exports={GHOST_ID:E,TOP:v,defaultSlot:L,ghostSlot:D,withGhost:at,splitGhost:ft,insertAtGhost:ht,reanchor:gt}});var Q=x((Ht,U)=>{var z="      \u25E6  ",mt=/^•[ \t]+/,pt=/^[ \t]{2,}◦[ \t]+/,I=(t,e)=>t.lastIndexOf(`
-`,e-1)+1,A=(t,e)=>{let n=t.indexOf(`
-`,e);return n<0?t.length:n};function b(t){let e=pt.exec(t);if(e)return{level:2,len:e[0].length};let n=mt.exec(t);return n?{level:1,len:n[0].length}:{level:0,len:0}}var m=t=>t===2?z:t===1?"\u2022  ":"";function B(t,e){let n=(t||[]).map(([o,i])=>[Math.max(0,Math.min(o,e)),Math.max(0,Math.min(i,e))]).filter(([o,i])=>i>o).sort((o,i)=>o[0]-i[0]),s=[];for(let[o,i]of n){let l=s[s.length-1];l&&o<=l[1]?l[1]=Math.max(l[1],i):s.push([o,i])}return s}function T(t,e,n,s){return B([...t||[],[e,n]],s)}function G(t,e,n,s){let o=[];for(let[i,l]of t||[]){if(l<=e||i>=n){o.push([i,l]);continue}i<e&&o.push([i,e]),l>n&&o.push([n,l])}return B(o,s)}var N=(t,e)=>(t||[]).some(([n,s])=>e>=n&&e<s);function K(t,e,n){if(n<=e)return!1;for(let s=e;s<n;s++)if(!N(t,s))return!1;return!0}function At(t,e){return t<=e.at?t:t>=e.at+e.del?t-e.del+e.ins.length:e.at+e.ins.length}function bt(t,e){return t<=e.at?t:t>=e.at+e.del?t-e.del+e.ins.length:e.at}function J(t,e){return t<e.at?t:t>=e.at+e.del?t-e.del+e.ins.length:e.at+e.ins.length}function S(t,e){let{text:n,sel:s,bold:o}=t;for(let i of[...e].sort((l,c)=>c.at-l.at))n=n.slice(0,i.at)+i.ins+n.slice(i.at+i.del),s={start:J(s.start,i),end:J(s.end,i)},o=(o||[]).map(([l,c])=>[At(l,i),bt(c,i)]);return{text:n,sel:s,bold:B(o,n.length)}}function yt(t){let e=t.text,n=Math.min(t.sel.start,t.sel.end),s=Math.max(t.sel.start,t.sel.end),o=I(e,n),i=A(e,s),l=(b(e.slice(o,A(e,o))).level+1)%3,c=[];for(let d=o;d<=i;){let u=A(e,d),a=b(e.slice(d,u));if(c.push({at:d,del:a.len,ins:m(l)}),d=u+1,u>=e.length)break}return S(t,c)}function St(t,e,n){let s=t.text,o=String(e==null?"":e),i=0,l=Math.min(s.length,o.length);for(;i<l&&s[i]===o[i];)i++;let c=0;for(;c<l-i&&s[s.length-1-c]===o[o.length-1-c];)c++;let d={at:i,del:s.length-i-c,ins:o.slice(i,o.length-c)};if(d.del===1&&!d.ins){let h=I(s,d.at),r=b(s.slice(h,A(s,h)));if(r.level&&d.at<h+r.len){let g=S(t,[{at:h,del:r.len,ins:m(r.level-1)}]),f=h+m(r.level-1).length;return{...g,sel:{start:f,end:f}}}}let u=S(t,[d]),a=d.at+d.ins.length;if(u.sel={start:a,end:a},d.ins.length&&(u.bold=n?T(u.bold,d.at,a,u.text.length):G(u.bold,d.at,a,u.text.length)),d.ins===`
-`&&d.del===0){let h=u.text,r=I(h,d.at),g=h.slice(r,d.at),f=b(g);if(f.level)if(g.length===f.len&&!h.slice(d.at+1,A(h,d.at+1)).trim())u=S(u,[{at:d.at,del:1,ins:""},{at:r,del:f.len,ins:m(f.level-1)}]);else{u=S(u,[{at:d.at+1,del:0,ins:m(f.level)}]);let P=d.at+1+m(f.level).length;u.sel={start:P,end:P}}}return u}function xt(t){let e=t.text,n=Math.min(t.sel.start,t.sel.end),s=Math.max(t.sel.start,t.sel.end),o=I(e,n),i=e.slice(o,A(e,n)),l=b(i);if(l.level&&n===s&&i.length===l.len){let a=S(t,[{at:o,del:l.len,ins:m(l.level-1)}]),h=o+m(l.level-1).length;return{...a,sel:{start:h,end:h}}}let c=`
-`+m(l.level),d=S(t,[{at:n,del:s-n,ins:c}]),u=n+c.length;return{...d,sel:{start:u,end:u}}}function Bt(t,e){let n=Math.min(t.sel.start,t.sel.end),s=Math.max(t.sel.start,t.sel.end);if(n===s)return{state:t,typingBold:!e};let i=K(t.bold,n,s)?G(t.bold,n,s,t.text.length):T(t.bold,n,s,t.text.length);return{state:{...t,bold:i},typingBold:!!e}}var It=(t,e)=>e>0&&N(t,e-1);function wt(t,e){let n=Math.min(t.sel.start,t.sel.end),s=Math.max(t.sel.start,t.sel.end),o=t.text;return{bullet:b(o.slice(I(o,n),A(o,n))).level>0,bold:n===s?!!e:K(t.bold,n,s)}}function Et(t,e){let n=String(t||""),s=new Set;for(let i=0;i<=n.length;){let l=A(n,i),c=n.slice(i,l);if(b(c).level&&s.add(i+c.search(/[•◦]/)),i=l+1,l>=n.length)break}let o=[];for(let i=0;i<n.length;i++){let l=s.has(i)?"bullet":N(e,i)?"bold":"text",c=o[o.length-1];c&&c.kind===l&&l!=="bullet"?c.t+=n[i]:o.push({t:n[i],kind:l})}return o}function vt(t,e){let n=String(t||""),s=/\*\*([^\n*](?:[^\n]*?[^\n*])?)\*\*/g;if(!s.test(n))return{text:n,bold:B(e,n.length)};s.lastIndex=0;let o="",i=0,l=[],c;for(;c=s.exec(n);)o+=n.slice(i,c.index),l.push([o.length,o.length+c[1].length]),o+=c[1],i=c.index+c[0].length;return o+=n.slice(i),{text:o,bold:B(l,o.length)}}U.exports={P1:"\u2022  ",P2:z,bulletOf:b,cycleBullet:yt,typed:St,pressEnter:xt,toggleBold:Bt,formatAt:wt,boldBefore:It,spans:Et,fromMarks:vt,normalize:B,addRange:T,removeRange:G}});var W=x((Lt,V)=>{var C=["#3498DB","#27AE60","#E67E22","#8E44AD","#E91E63","#16A085","#C0392B","#5B6ABF"],Ct=["#3498DB","#00A8E8","#0097A7","#16A085","#27AE60","#2ECC71","#8BC34A","#D4A017","#F39C12","#E67E22","#FF7F50","#C0392B","#AD1457","#E91E63","#FF6F91","#9B59B6","#8E44AD","#6C5CE7","#5B6ABF","#3F51B5","#1B4F72","#2C3E50","#607D8B","#795548"];function Ot(t){return t&&t.color?t.color:C[0]}function kt(t){let e=String(t||""),n=0;for(let s=0;s<e.length;s++)n=n*31+e.charCodeAt(s)>>>0;return C[n%C.length]}V.exports={CARD_ACCENTS:C,PICK_COLORS:Ct,cardAccent:Ot,nameAccent:kt}});var Z=x((qt,Y)=>{function Mt(t){let n=String(t||"").trim().match(/^shared with\s+(.+)$/i);return n?n[1].split(/\s*,\s*/).map(s=>s.trim()).filter(Boolean):[]}var X=t=>String(t||"").trim().split(/\s+/)[0]||"";function Ft(t){let e=(t||[]).map(X).filter(Boolean);return e.length?e.length===1?e[0]:e.length===2?`${e[0]} & ${e[1]}`:e.length===3?`${e[0]}, ${e[1]} & ${e[2]}`:`${e[0]}, ${e[1]} & ${e.length-2} more`:""}function _t(t){return(Array.from(String(t||"").trim())[0]||"?").toUpperCase()}Y.exports={namesFromSharedInfo:Mt,peopleLine:Ft,initialOf:_t,firstName:X}});var Nt=x((jt,tt)=>{var y=F(),w=j(),O=Q(),{nameAccent:Dt,CARD_ACCENTS:Tt}=W(),{initialOf:Gt}=Z();tt.exports={diffItems:y.diffItems,flipAndSink:y.flipAndSink,starAndFloat:y.starAndFloat,tierSegments:y.tierSegments,isHeaderItem:y.isHeaderItem,countableItems:y.countableItems,isListComplete:y.isListComplete,sectionCounts:y.sectionCounts,GHOST_ID:w.GHOST_ID,TOP:w.TOP,withGhost:w.withGhost,splitGhost:w.splitGhost,insertAtGhost:w.insertAtGhost,cycleBullet:O.cycleBullet,typed:O.typed,pressEnter:O.pressEnter,bulletOf:O.bulletOf,nameAccent:Dt,CARD_ACCENTS:Tt,initialOf:Gt}});return Nt();})();
+var QC=(()=>{var p=(n,t)=>()=>{try{return t||n((t={exports:{}}).exports,t),t.exports}catch(e){throw t=0,e}};var G=p((ee,L)=>{function dt(n){return(Array.isArray(n)?n:[]).map(e=>({id:String(e.id),spaceId:e.spaceId?String(e.spaceId):"",title:typeof e.title=="string"&&e.title?e.title:"Shared list",createdAt:e.createdAt||null,role:e.role==="owner"?"owner":"member",shared:!0,linkOn:!!e.linkOn,members:(Array.isArray(e.members)?e.members:[]).map(r=>({id:String(r.id),name:r.name||"Member",role:r.role==="owner"?"owner":"member"})),...Array.isArray(e.parties)?{parties:e.parties.map(r=>({id:String(r.id),notify:r.notify!==!1,hidden:!!r.hidden,role:r.role==="watching"?"watching":"doing",pickedRole:r.pickedRole==="watching"?"watching":r.pickedRole==="doing"?"doing":r.role==="watching"?"watching":"doing",canEdit:r.canEdit!==!1,notifyTicks:r.notifyTicks!==!1}))}:{},items:(Array.isArray(e.items)?e.items.slice():[]).map(r=>({id:String(r.id),text:typeof r.text=="string"?r.text:"",completed:!!r.completed,completedBy:r.completed&&r.completedBy?String(r.completedBy):null,completedAt:r.completed&&r.completedAt?String(r.completedAt):null,...r.completed&&r.completedBy&&r.completedByName?{completedByName:String(r.completedByName)}:{},highlighted:!!r.highlighted,position:Number(r.position)||0,...r.header?{header:!0}:{},notes:typeof r.notes=="string"?r.notes:"",subItems:Array.isArray(r.subItems)?r.subItems:[]})).sort((r,o)=>r.position-o.position||(r.id<o.id?-1:1))}))}function ft(n){let t=n.length;if(t===0)return[];let e=new Array(t).fill(1),r=new Array(t).fill(-1),o=0;for(let s=1;s<t;s++){for(let c=0;c<s;c++)n[c]<n[s]&&e[c]+1>e[s]&&(e[s]=e[c]+1,r[s]=c);e[s]>e[o]&&(o=s)}let i=[];for(let s=o;s!==-1;s=r[s])i.unshift(s);return i}var k=1e3;function at(n,t,e){let r=new Map,o=0;for(;o<n.length;){if(t.has(n[o].id)){o++;continue}let i=o;for(;i<n.length&&!t.has(n[i].id);)i++;let s=o>0?e(n[o-1].id):null,c=i<n.length?e(n[i].id):null,u=i-o;for(let d=0;d<u;d++){let f;s!==null&&c!==null?f=s+(c-s)*(d+1)/(u+1):s!==null?f=s+k*(d+1):c!==null?f=c-k*(u-d):f=k*(d+1),r.set(n[o+d].id,f)}o=i}return r}function ht(n,t){let e=Array.isArray(n)?n:[],r=Array.isArray(t)?t:[],o=new Map(e.map(l=>[l.id,l])),i=new Set(r.map(l=>l.id)),s=[];for(let l of e)i.has(l.id)||s.push({op:"remove",id:l.id});for(let l of r){let g=o.get(l.id);if(!g)continue;let a={};(g.text||"")!==(l.text||"")&&(a.text=l.text||""),!!g.completed!=!!l.completed&&(a.completed=!!l.completed),!!g.highlighted!=!!l.highlighted&&(a.highlighted=!!l.highlighted),(g.notes||"")!==(l.notes||"")&&(a.notes=l.notes||""),JSON.stringify(g.subItems||[])!==JSON.stringify(l.subItems||[])&&(a.subItems=Array.isArray(l.subItems)?l.subItems:[]),Object.keys(a).length&&s.push({op:"update",id:l.id,fields:a})}let c=r.filter(l=>o.has(l.id)),u=new Map(e.map((l,g)=>[l.id,g])),d=new Set(ft(c.map(l=>u.get(l.id))).map(l=>c[l].id)),h=at(r,d,l=>{let g=o.get(l);return g&&Number(g.position)||0});for(let l of r)o.has(l.id)?d.has(l.id)||s.push({op:"move",id:l.id,position:h.get(l.id)}):s.push({op:"add",tempId:l.id,text:l.text||"",completed:!!l.completed,position:h.get(l.id),...l.header?{header:!0}:{},...l.notes?{notes:l.notes}:{},...Array.isArray(l.subItems)&&l.subItems.length?{subItems:l.subItems}:{}});return s}function A(n){return!!(n&&n.header)}function _(n){let t=[],e=[],r=()=>{t.push(...e.filter(o=>!o.completed&&o.highlighted),...e.filter(o=>!o.completed&&!o.highlighted),...e.filter(o=>o.completed)),e=[]};for(let o of n||[])A(o)?(r(),t.push(o)):e.push(o);return r(),t}function J(n,t){return _((n||[]).map(e=>e.id===t&&!A(e)?{...e,completed:!e.completed}:e))}function gt(n,t,e){let r=(n||[]).find(o=>o&&o.id===t);return!r||A(r)||!!r.completed==!!e?n:J(n,t)}function mt(n,t,e){return _((n||[]).map(r=>r.id!==t||A(r)?r:{...r,highlighted:e===void 0?!r.highlighted:!!e}))}function $(n){return(n||[]).filter(t=>t&&!A(t))}function pt(n){let t=new Map,e=null;for(let r of n||[])A(r)?(e={done:0,total:0},t.set(r.id,e)):e&&(e.total+=1,r.completed&&(e.done+=1));return t}function At(n,t){let e=t instanceof Set?t:new Set(t||[]),r=[],o=!1;for(let i of n||[])A(i)?(o=e.has(i.id),r.push(i)):(!o||i.ghost)&&r.push(i);return r}function bt(n){let t=$(n);return t.length>0&&t.every(e=>e.completed)}function yt(n){let t=JSON.stringify(n),e=5381;for(let r=0;r<t.length;r++)e=(e<<5)+e+t.charCodeAt(r)|0;return String(e>>>0)}L.exports={normalizeSharedLists:dt,diffItems:ht,hashLists:yt,flipAndSink:J,setDoneAndSink:gt,starAndFloat:mt,isHeaderItem:A,countableItems:$,isListComplete:bt,sectionCounts:pt,visibleItems:At,tierSegments:_}});var Y=p((ne,j)=>{var{isHeaderItem:D}=G(),w="__ghost__",F="__top__";function q(n){let t=n||[],e=-1;t.forEach((o,i)=>{D(o)&&(e=i)});let r=e+1;for(let o=e+1;o<t.length;o++)t[o].completed||(r=o+1);return r}function R(n,t){if(t===F)return 0;if(t){let e=(n||[]).findIndex(r=>r.id===t);if(e>=0)return e+1}return q(n)}function xt(n,t){let e=(n||[]).slice();return e.splice(R(n,t),0,{id:w,ghost:!0}),e}function St(n){let t=n.findIndex(e=>e.id===w);return t<0?{items:n,afterId:void 0}:{items:n.filter(e=>e.id!==w),afterId:t===0?F:n[t-1].id}}function Et(n,t,e){let r=(n||[]).slice();return r.splice(R(n,t),0,e),r}function It(n,t,e){if(n==null||n===F)return n;let r=e||[];if(r.some(f=>f&&f.id===n))return n;let o=t||[],i=o.findIndex(f=>f&&f.id===n);if(i<0)return null;let s=o[i],c=f=>!!f&&(f.text||"")===(s.text||"")&&D(f)===D(s);if(c(r[i]))return r[i].id;let u=new Set(o.map(f=>f&&f.id)),d=r.find(f=>c(f)&&!u.has(f.id));return d?d.id:null}j.exports={GHOST_ID:w,TOP:F,defaultSlot:q,ghostSlot:R,withGhost:xt,splitGhost:St,insertAtGhost:Et,reanchor:It}});var V=p((re,K)=>{var Z="      \u25E6  ",Bt=/^•[ \t]+/,wt=/^[ \t]{2,}◦[ \t]+/,I=(n,t)=>n.lastIndexOf(`
+`,t-1)+1,b=(n,t)=>{let e=n.indexOf(`
+`,t);return e<0?n.length:e};function y(n){let t=wt.exec(n);if(t)return{level:2,len:t[0].length};let e=Bt.exec(n);return e?{level:1,len:e[0].length}:{level:0,len:0}}var m=n=>n===2?Z:n===1?"\u2022  ":"";function E(n,t){let e=(n||[]).map(([o,i])=>[Math.max(0,Math.min(o,t)),Math.max(0,Math.min(i,t))]).filter(([o,i])=>i>o).sort((o,i)=>o[0]-i[0]),r=[];for(let[o,i]of e){let s=r[r.length-1];s&&o<=s[1]?s[1]=Math.max(s[1],i):r.push([o,i])}return r}function P(n,t,e,r){return E([...n||[],[t,e]],r)}function T(n,t,e,r){let o=[];for(let[i,s]of n||[]){if(s<=t||i>=e){o.push([i,s]);continue}i<t&&o.push([i,t]),s>e&&o.push([e,s])}return E(o,r)}var N=(n,t)=>(n||[]).some(([e,r])=>t>=e&&t<r);function z(n,t,e){if(e<=t)return!1;for(let r=t;r<e;r++)if(!N(n,r))return!1;return!0}function Ft(n,t){return n<=t.at?n:n>=t.at+t.del?n-t.del+t.ins.length:t.at+t.ins.length}function Ct(n,t){return n<=t.at?n:n>=t.at+t.del?n-t.del+t.ins.length:t.at}function W(n,t){return n<t.at?n:n>=t.at+t.del?n-t.del+t.ins.length:t.at+t.ins.length}function S(n,t){let{text:e,sel:r,bold:o}=n;for(let i of[...t].sort((s,c)=>c.at-s.at))e=e.slice(0,i.at)+i.ins+e.slice(i.at+i.del),r={start:W(r.start,i),end:W(r.end,i)},o=(o||[]).map(([s,c])=>[Ft(s,i),Ct(c,i)]);return{text:e,sel:r,bold:E(o,e.length)}}function vt(n){let t=n.text,e=Math.min(n.sel.start,n.sel.end),r=Math.max(n.sel.start,n.sel.end),o=I(t,e),i=b(t,r),s=(y(t.slice(o,b(t,o))).level+1)%3,c=[];for(let u=o;u<=i;){let d=b(t,u),f=y(t.slice(u,d));if(c.push({at:u,del:f.len,ins:m(s)}),u=d+1,d>=t.length)break}return S(n,c)}function Ot(n,t,e){let r=n.text,o=String(t==null?"":t),i=0,s=Math.min(r.length,o.length);for(;i<s&&r[i]===o[i];)i++;let c=0;for(;c<s-i&&r[r.length-1-c]===o[o.length-1-c];)c++;let u={at:i,del:r.length-i-c,ins:o.slice(i,o.length-c)};if(u.del===1&&!u.ins){let h=I(r,u.at),l=y(r.slice(h,b(r,h)));if(l.level&&u.at<h+l.len){let g=S(n,[{at:h,del:l.len,ins:m(l.level-1)}]),a=h+m(l.level-1).length;return{...g,sel:{start:a,end:a}}}}let d=S(n,[u]),f=u.at+u.ins.length;if(d.sel={start:f,end:f},u.ins.length&&(d.bold=e?P(d.bold,u.at,f,d.text.length):T(d.bold,u.at,f,d.text.length)),u.ins===`
+`&&u.del===0){let h=d.text,l=I(h,u.at),g=h.slice(l,u.at),a=y(g);if(a.level)if(g.length===a.len&&!h.slice(u.at+1,b(h,u.at+1)).trim())d=S(d,[{at:u.at,del:1,ins:""},{at:l,del:a.len,ins:m(a.level-1)}]);else{d=S(d,[{at:u.at+1,del:0,ins:m(a.level)}]);let H=u.at+1+m(a.level).length;d.sel={start:H,end:H}}}return d}function Mt(n){let t=n.text,e=Math.min(n.sel.start,n.sel.end),r=Math.max(n.sel.start,n.sel.end),o=I(t,e),i=t.slice(o,b(t,e)),s=y(i);if(s.level&&e===r&&i.length===s.len){let f=S(n,[{at:o,del:s.len,ins:m(s.level-1)}]),h=o+m(s.level-1).length;return{...f,sel:{start:h,end:h}}}let c=`
+`+m(s.level),u=S(n,[{at:e,del:r-e,ins:c}]),d=e+c.length;return{...u,sel:{start:d,end:d}}}function kt(n,t){let e=Math.min(n.sel.start,n.sel.end),r=Math.max(n.sel.start,n.sel.end);if(e===r)return{state:n,typingBold:!t};let i=z(n.bold,e,r)?T(n.bold,e,r,n.text.length):P(n.bold,e,r,n.text.length);return{state:{...n,bold:i},typingBold:!!t}}var _t=(n,t)=>t>0&&N(n,t-1);function Gt(n,t){let e=Math.min(n.sel.start,n.sel.end),r=Math.max(n.sel.start,n.sel.end),o=n.text;return{bullet:y(o.slice(I(o,e),b(o,e))).level>0,bold:e===r?!!t:z(n.bold,e,r)}}function Dt(n,t){let e=String(n||""),r=new Set;for(let i=0;i<=e.length;){let s=b(e,i),c=e.slice(i,s);if(y(c).level&&r.add(i+c.search(/[•◦]/)),i=s+1,s>=e.length)break}let o=[];for(let i=0;i<e.length;i++){let s=r.has(i)?"bullet":N(t,i)?"bold":"text",c=o[o.length-1];c&&c.kind===s&&s!=="bullet"?c.t+=e[i]:o.push({t:e[i],kind:s})}return o}function Rt(n,t){let e=String(n||""),r=/\*\*([^\n*](?:[^\n]*?[^\n*])?)\*\*/g;if(!r.test(e))return{text:e,bold:E(t,e.length)};r.lastIndex=0;let o="",i=0,s=[],c;for(;c=r.exec(e);)o+=e.slice(i,c.index),s.push([o.length,o.length+c[1].length]),o+=c[1],i=c.index+c[0].length;return o+=e.slice(i),{text:o,bold:E(s,o.length)}}K.exports={P1:"\u2022  ",P2:Z,bulletOf:y,cycleBullet:vt,typed:Ot,pressEnter:Mt,toggleBold:kt,formatAt:Gt,boldBefore:_t,spans:Dt,fromMarks:Rt,normalize:E,addRange:P,removeRange:T}});var Q=p((oe,U)=>{var C=["#3498DB","#27AE60","#E67E22","#8E44AD","#E91E63","#16A085","#C0392B","#5B6ABF"],Pt=["#3498DB","#00A8E8","#0097A7","#16A085","#27AE60","#2ECC71","#8BC34A","#D4A017","#F39C12","#E67E22","#FF7F50","#C0392B","#AD1457","#E91E63","#FF6F91","#9B59B6","#8E44AD","#6C5CE7","#5B6ABF","#3F51B5","#1B4F72","#2C3E50","#607D8B","#795548"];function Tt(n){return n&&n.color?n.color:C[0]}function Nt(n){let t=String(n||""),e=0;for(let r=0;r<t.length;r++)e=e*31+t.charCodeAt(r)>>>0;return C[e%C.length]}U.exports={CARD_ACCENTS:C,PICK_COLORS:Pt,cardAccent:Tt,nameAccent:Nt}});var tt=p((ie,X)=>{var Ht=["\u{1F4AA}","\u{1F3C3}","\u{1F6B6}","\u{1F9D8}","\u{1F3CB}\uFE0F","\u{1F6B4}","\u{1F3CA}","\u26BD","\u{1F9E0}","\u{1F4DA}","\u270D\uFE0F","\u{1F3B8}","\u{1F3A8}","\u{1F4A7}","\u{1F957}","\u{1F34E}","\u{1F966}","\u2615","\u{1F634}","\u{1F6CC}","\u{1F9B7}","\u{1F48A}","\u{1F6AD}","\u{1F377}","\u{1F4F5}","\u{1F9F9}","\u{1F9FA}","\u{1F436}","\u{1F331}","\u{1F64F}","\u{1F4B0}","\u23F0","\u2600\uFE0F","\u{1F319}","\u2764\uFE0F","\u2B50","\u{1F525}","\u2705"],Jt=["\u{1F6D2}","\u{1F3E0}","\u{1F527}","\u{1F9F0}","\u{1F3D7}\uFE0F","\u{1F4E6}","\u{1F4DD}","\u2705","\u{1F4CC}","\u2B50","\u2764\uFE0F","\u{1F525}","\u{1F4BC}","\u{1F4B0}","\u{1F697}","\u2708\uFE0F","\u{1F9F3}","\u{1F381}","\u{1F389}","\u{1F384}","\u{1F355}","\u{1F373}","\u{1F957}","\u2615","\u{1F9F9}","\u{1F9FA}","\u{1F436}","\u{1F476}","\u{1F4AA}","\u{1F3C3}","\u{1F4DA}","\u{1F3B8}","\u26BD","\u{1F331}","\u2600\uFE0F","\u{1F319}"];X.exports={HABIT_EMOJIS:Ht,EVERYDAY_EMOJIS:Jt}});var it=p((se,ot)=>{var O=n=>n.codePointAt(0),et=n=>{let t=O(n);return t===65038||t===65039||t===8419||t>=127995&&t<=127999||t>=917536&&t<=917631},v=n=>{let t=O(n);return t>=127462&&t<=127487};function nt(n){let t=Array.from(String(n||"").trim());if(!t.length)return"";let e=t.length-1;for(;;){for(;e>0&&et(t[e]);)e--;if(e>=2&&O(t[e-1])===8205){e-=2;continue}break}return e>0&&v(t[e])&&v(t[e-1])&&e--,t.slice(e).join("")}function $t(n){let t=String(n||"").trim();if(!t)return"";if(typeof Intl!="undefined"&&typeof Intl.Segmenter=="function"){let e=Array.from(new Intl.Segmenter(void 0,{granularity:"grapheme"}).segment(t));return e.length?e[e.length-1].segment:""}return nt(t)}function rt(n){let t=Array.from(String(n||"").trim());if(!t.length)return"";let e=1;for(v(t[0])&&t.length>1&&v(t[1])&&(e=2);;){for(;e<t.length&&et(t[e]);)e++;if(e+1<t.length&&O(t[e])===8205){e+=2;continue}break}return t.slice(0,e).join("")}function Lt(n){let t=String(n||"").trim();if(!t)return"";if(typeof Intl!="undefined"&&typeof Intl.Segmenter=="function"){let e=new Intl.Segmenter(void 0,{granularity:"grapheme"}).segment(t)[Symbol.iterator]().next();return e.done?"":e.value.segment}return rt(t)}ot.exports={lastGlyph:$t,lastGlyphFallback:nt,firstGlyph:Lt,firstGlyphFallback:rt}});var ct=p((le,lt)=>{function qt(n){let e=String(n||"").trim().match(/^shared with\s+(.+)$/i);return e?e[1].split(/\s*,\s*/).map(r=>r.trim()).filter(Boolean):[]}var st=n=>String(n||"").trim().split(/\s+/)[0]||"";function jt(n){let t=(n||[]).map(st).filter(Boolean);return t.length?t.length===1?t[0]:t.length===2?`${t[0]} & ${t[1]}`:t.length===3?`${t[0]}, ${t[1]} & ${t[2]}`:`${t[0]}, ${t[1]} & ${t.length-2} more`:""}function Yt(n){return(Array.from(String(n||"").trim())[0]||"?").toUpperCase()}lt.exports={namesFromSharedInfo:qt,peopleLine:jt,initialOf:Yt,firstName:st}});var Xt=p((ce,ut)=>{var x=G(),B=Y(),M=V(),{nameAccent:Wt,CARD_ACCENTS:Zt,PICK_COLORS:zt,cardAccent:Kt}=Q(),{EVERYDAY_EMOJIS:Vt}=tt(),{lastGlyph:Ut}=it(),{initialOf:Qt}=ct();ut.exports={diffItems:x.diffItems,flipAndSink:x.flipAndSink,starAndFloat:x.starAndFloat,tierSegments:x.tierSegments,isHeaderItem:x.isHeaderItem,countableItems:x.countableItems,isListComplete:x.isListComplete,sectionCounts:x.sectionCounts,GHOST_ID:B.GHOST_ID,TOP:B.TOP,withGhost:B.withGhost,splitGhost:B.splitGhost,insertAtGhost:B.insertAtGhost,cycleBullet:M.cycleBullet,typed:M.typed,pressEnter:M.pressEnter,bulletOf:M.bulletOf,nameAccent:Wt,CARD_ACCENTS:Zt,PICK_COLORS:zt,cardAccent:Kt,EVERYDAY_EMOJIS:Vt,lastGlyph:Ut,initialOf:Qt}});return Xt();})();
 </script>
 <script>
 (function () {
@@ -472,6 +497,7 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     return out;
   }
   // FLIP: rows that moved slide from where they were (the app's 220ms ease).
+  // (`_g`: a row that's sent off again mid-slide belongs to the newest one.)
   function glide(ctl, before) {
     if (!before || !ctl.card) return;
     Array.prototype.forEach.call(ctl.card.children, function (el) {
@@ -479,10 +505,12 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
       if (was == null) return;
       var dy = was - el.getBoundingClientRect().top;
       if (Math.abs(dy) < 1) return;
+      var g = el._g = (el._g || 0) + 1;
       el.style.transition = "none"; el.style.transform = "translateY(" + dy + "px)";
       requestAnimationFrame(function () { requestAnimationFrame(function () {
+        if (el._g !== g) return;
         el.style.transition = "transform 220ms ease-in-out"; el.style.transform = "";
-        setTimeout(function () { el.style.transition = ""; }, 240);
+        setTimeout(function () { if (el._g === g) el.style.transition = ""; }, 240);
       }); });
     });
   }
@@ -534,12 +562,40 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     var rows = rowsOf(ctl);
     var counts = QC.sectionCounts(ctl.get());
     var hiding = false;
-    ctl.card.innerHTML = rows.map(function (it) {
+    var html = rows.map(function (it) {
       if (QC.isHeaderItem(it)) { hiding = !!ctl.collapsed[it.id]; return rowHtml(ctl, it, counts, false, view); }
       return rowHtml(ctl, it, counts, hiding && !it.ghost, view);
-    }).join("");
+    });
+    // Only the rows that really changed are made again (Dec 16). The whole
+    // card was, twice per tick — on the tap and on the server's answer — so
+    // every row blinked just after a box was checked.
+    var have = Array.prototype.slice.call(ctl.card.children), old = {};
+    if (have.length === html.length && have.every(function (el, i) { return el._h === html[i]; })) return;
+    have.forEach(function (el) { old[el.dataset.id] = el; });
+    var next = rows.map(function (it, i) {
+      var el = old[it.id];
+      if (el && el._h === html[i]) {
+        if (el._g) el._g++; // (mid-slide: glide() below picks it up from there)
+        el.classList.remove("slide", "lift"); el.style.transform = ""; el.style.transition = "";
+        return el;
+      }
+      var tmp = document.createElement("div"); tmp.innerHTML = html[i];
+      el = tmp.firstChild; el._h = html[i];
+      return el;
+    });
+    have.forEach(function (el) { if (next.indexOf(el) < 0) el.remove(); });
+    next.forEach(function (el, i) {
+      var at = ctl.card.children[i];
+      if (at === el) return;
+      // One row leaving its place for a later one: take it out, rather than
+      // moving every row after it.
+      if (at && at.nextElementSibling === el) { at.remove(); return; }
+      ctl.card.insertBefore(el, at || null);
+    });
     glide(ctl, before);
   }
+  // A row changed by hand (unfolded, renamed in place): made again next time.
+  function stale(el) { if (el) el._h = null; }
 
   // Taps on a row: tick, ★, ✕, fold — and the text: tap = open, hold = rename.
   function wireCard(ctl) {
@@ -611,6 +667,7 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     var it = find(ctl, id); if (!it) return;
     var slot = row.querySelector(it.header ? ".ht" : ".t");
     busy.ren = true;
+    stale(row);
     slot.outerHTML = '<input class="ren" maxlength="500" enterkeyhint="done">';
     var input = row.querySelector(".ren");
     input.value = it.text;
@@ -629,23 +686,33 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
   function cssId(id) { return String(id).replace(/["\\]/g, "\\$&"); }
 
   // ── hold ☰ to drag (holdDrag.js): 280ms, rows slide aside, edges scroll ──
+  // `plus` (Dec 16 — the app's utils/plusDrag): the add bar's ＋ carrying the
+  // new item's ghost in. The finger's already sliding, so it's picked up at
+  // once, and it rides with its middle under the finger, like any held row.
+  //   plus.up(commit)  the finger's up (still inside the touch — iOS opens
+  //                    the keyboard only then); commit false = taken away
+  //   plus.landed(commit)  it's in its spot
   function wireDrag(ctl) {
-    function start(e, point, el) {
-      if (!canEdit() || busy.drag) return;
+    ctl.carry = function (e, point, plus) { start(e, point, ctl.card.querySelector(".r.g"), plus); };
+    function start(e, point, el, plus) {
+      if (!canEdit() || busy.drag || !el) return;
       var row = el.closest(".r"); if (!row) return;
       var p0 = point(e), fired = false, lastY = p0.y;
       var handle = row.querySelector(".hdl"); // the ghost has none — all of it is the handle
       if (handle) handle.classList.add("held");
-      var timer = setTimeout(function () { fired = true; lift(); }, HOLD_DRAG);
+      var timer = plus ? null : setTimeout(function () { fired = true; lift(); }, HOLD_DRAG);
       var st = null;
+      // The ＋ starts BELOW the list, in its bottom scroll zone: that zone waits
+      // until the finger has climbed out of it (the app's edge.holdBottom).
+      var holdBottom = !!plus;
       function lift() {
         busy.drag = true;
         if (navigator.vibrate) navigator.vibrate(10);
         // Every folded section opens, so the slots line up (the app does too).
         if (Object.keys(ctl.collapsed).some(function (k) { return ctl.collapsed[k]; })) {
           ctl.collapsed = {};
-          Array.prototype.forEach.call(ctl.card.querySelectorAll(".r.hid"), function (r) { r.classList.remove("hid"); });
-          Array.prototype.forEach.call(ctl.card.querySelectorAll(".chev"), function (c) { c.textContent = "▾"; });
+          Array.prototype.forEach.call(ctl.card.querySelectorAll(".r.hid"), function (r) { r.classList.remove("hid"); stale(r); });
+          Array.prototype.forEach.call(ctl.card.querySelectorAll(".chev"), function (c) { c.textContent = "▾"; stale(c.closest(".r")); });
         }
         var rows = Array.prototype.slice.call(ctl.card.children);
         var from = rows.indexOf(row);
@@ -653,7 +720,7 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
         var rects = rows.map(function (r) { return r.getBoundingClientRect(); });
         var mids = rects.map(function (r) { return r.top + sc + r.height / 2; });
         var gap = rows.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 0;
-        st = { rows: rows, from: from, to: from, mids: mids, lift: rects[from].height + gap, y0: lastY + sc, raf: 0,
+        st = { rows: rows, from: from, to: from, mids: mids, lift: rects[from].height + gap, y0: plus ? mids[from] : lastY + sc, raf: 0,
                heights: rects.map(function (r) { return r.height; }), gap: gap };
         row.classList.add("lift");
         rows.forEach(function (r, i) { if (i !== from) r.classList.add("slide"); });
@@ -680,7 +747,8 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
         // Near an edge: scroll along, faster the closer (up to 12px a frame).
         var v = view(), edge = 90, sp = 0;
         if (lastY < v.top + edge) sp = -Math.min(12, Math.ceil((v.top + edge - lastY) / 7));
-        else if (lastY > v.bottom - edge) sp = Math.min(12, Math.ceil((lastY - (v.bottom - edge)) / 7));
+        else if (lastY <= v.bottom - edge) holdBottom = false;
+        else if (!holdBottom) sp = Math.min(12, Math.ceil((lastY - (v.bottom - edge)) / 7));
         if (sp) { if (ctl.scroller) ctl.scroller.scrollTop += sp; else window.scrollBy(0, sp); }
         place();
         st.raf = requestAnimationFrame(frame);
@@ -691,8 +759,9 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
         if (ev.cancelable) ev.preventDefault();
         lastY = p.y;
       }
-      function ended() {
+      function ended(e, cut) {
         if (!fired) { cleanup(); return; }
+        place(); // (where the finger was let go, not where it was a frame ago)
         cancelAnimationFrame(st.raf);
         var to = st.to, from = st.from;
         // Glide into the slot (back(1.4) — a small overshoot), then the new
@@ -702,7 +771,12 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
         row.style.transition = "transform 220ms cubic-bezier(.34, 1.4, .64, 1)";
         row.style.transform = "translateY(" + target + "px)";
         unlisten();
+        if (plus) plus.up(cut !== true);
         setTimeout(function () {
+          settle();
+          if (plus) plus.landed(cut !== true);
+        }, 230);
+        function settle() {
           if (to === from) { cleanup(); drawRows(ctl); takeDeferred(); return; }
           var rows = rowsOf(ctl);
           var r = rows.splice(from, 1)[0]; rows.splice(to, 0, r);
@@ -712,10 +786,11 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
           st = null; busy.drag = false;
           if (changed) act(function () { ctl.noGlide = true; ctl.set(split.items); takeDeferred(); });
           else { drawRows(ctl); takeDeferred(); }
-        }, 230);
+        }
       }
       // Cut off (an iOS swipe, the window losing focus): back where it was, nothing saved.
-      function dropped() { var was = fired; cleanup(); if (was) { drawRows(ctl); takeDeferred(); } }
+      // (The ＋'s blank item stays where it was put — plus.landed says if it goes.)
+      function dropped() { if (plus) { ended(null, true); return; } var was = fired; cleanup(); if (was) { drawRows(ctl); takeDeferred(); } }
       function unlisten() {
         clearTimeout(timer);
         if (handle) handle.classList.remove("held");
@@ -735,15 +810,99 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
       document.addEventListener("touchmove", moved, { passive: false });
       document.addEventListener("touchend", ended); document.addEventListener("touchcancel", dropped); window.addEventListener("blur", dropped);
       document.addEventListener("mousemove", moved); document.addEventListener("mouseup", ended);
+      if (plus) { fired = true; lift(); place(); }
     }
-    var touchPt = function (e) { var t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0]; return { x: t.clientX, y: t.clientY }; };
-    var mousePt = function (e) { return { x: e.clientX, y: e.clientY }; };
     ctl.card.addEventListener("touchstart", function (e) {
-      var h = e.target.closest(".hdl, .r.g"); if (h) start(e, touchPt, h);
+      var h = e.target.closest(".hdl, .r.g"); if (h) start(e, touchAt, h);
     }, { passive: true });
     ctl.card.addEventListener("mousedown", function (e) {
-      var h = e.target.closest(".hdl, .r.g"); if (h && e.button === 0) { e.preventDefault(); start(e, mousePt, h); }
+      var h = e.target.closest(".hdl, .r.g"); if (h && e.button === 0) { e.preventDefault(); start(e, mouseAt, h); }
     });
+  }
+
+  // ── the add bar's ＋ (ItemComposer.js + usePlusGhost.js, Dec 15–16) ──
+  // A tap adds what's typed — or, with nothing typed, opens the keyboard.
+  // Held and slid, it carries a blank item into the list: the same drag as a
+  // row held by its ☰ (wireDrag, `plus`). Let go and the keyboard opens, and
+  // what's typed lands right there.
+  function plusHold(ctl, bar, input, sync, tap) {
+    var btn = bar.querySelector(".plus"), slidAt = 0;
+    function begin(e, point) {
+      var p0 = point(e), slid = false, live = false;
+      btn.style.transform = "scale(.9)";
+      function moved(ev) {
+        var p = point(ev);
+        if (ev.cancelable) ev.preventDefault();
+        if (!slid) {
+          if (Math.abs(p.y - p0.y) < SLOP && Math.abs(p.x - p0.x) < SLOP) return; // still a tap
+          slid = true;
+          live = pickUp(ev, point);
+        }
+        if (live) { btn.classList.add("held"); btn.style.transform = "translateY(" + (p.y - p0.y) + "px) scale(1.08)"; }
+      }
+      function off(commit) {
+        document.removeEventListener("touchmove", moved, { passive: false });
+        document.removeEventListener("touchend", up); document.removeEventListener("touchcancel", gone); window.removeEventListener("blur", gone);
+        document.removeEventListener("mousemove", moved); document.removeEventListener("mouseup", up);
+        btn.classList.remove("held"); btn.style.transform = "";
+        if (slid) slidAt = Date.now(); // the click that follows it isn't a tap
+        if (slid && !live && commit) tap(); // nowhere to drop it (no rows yet)
+      }
+      function up() { off(true); }
+      function gone() { off(false); }
+      document.addEventListener("touchmove", moved, { passive: false });
+      document.addEventListener("touchend", up); document.addEventListener("touchcancel", gone); window.addEventListener("blur", gone);
+      document.addEventListener("mousemove", moved); document.addEventListener("mouseup", up);
+    }
+    function pickUp(ev, point) {
+      var rows = ctl.get();
+      if (!rows.length || !ctl.card || busy.drag || !canEdit()) return false;
+      var wasOn = ctl.ghost.on;
+      if (!wasOn) {
+        // Under the LAST row, so nothing on screen shifts as it comes in.
+        ctl.ghost.after = rows[rows.length - 1].id;
+        ctl.ghost.held = true;
+        sync();
+      }
+      ctl.carry(ev, point, {
+        up: function (commit) { if (commit) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } } },
+        landed: function (commit) {
+          if (document.activeElement !== input && (!commit || !input.value)) { if (!wasOn) { ctl.ghost.held = false; sync(); } return; }
+          ctl.ghost.held = false;
+          reveal(ctl);
+          // …and once the keyboard is up.
+          setTimeout(function () { reveal(ctl); }, 350);
+        },
+      });
+      return true;
+    }
+    btn.addEventListener("touchstart", function (e) {
+      if (e.touches.length > 1) return;
+      begin(e, touchAt);
+    }, { passive: true });
+    btn.addEventListener("mousedown", function (e) {
+      e.preventDefault(); // (the keyboard stays up)
+      if (e.button === 0 && Date.now() - lastTouch > 800) begin(e, mouseAt);
+    });
+    btn.addEventListener("click", function () { if (Date.now() - slidAt > 400) tap(); });
+  }
+  var touchAt = function (e) { var t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0]; return { x: t.clientX, y: t.clientY }; };
+  var mouseAt = function (e) { return { x: e.clientX, y: e.clientY }; };
+  // (A phone follows every touch with a pretend mouse press.)
+  var lastTouch = 0;
+  document.addEventListener("touchend", function () { lastTouch = Date.now(); }, true);
+  // The dropped blank item, brought out from under the keyboard.
+  function reveal(ctl) {
+    var g = ctl.card && ctl.card.querySelector(".r.g"); if (!g || busy.drag) return;
+    var bottom = (ctl.scroller ? ctl.scroller.getBoundingClientRect().bottom : window.innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kb")) || 0) - 80) - 12;
+    var by = g.getBoundingClientRect().bottom - bottom;
+    if (by <= 0) return;
+    if (ctl.scroller) { ctl.scroller.scrollBy({ top: by, behavior: "smooth" }); return; }
+    // (Near the page's end there may be nothing left to scroll: make room,
+    // until the bar lets go of the keyboard.)
+    var left = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+    if (left < by) $("sheet").style.paddingBottom = Math.ceil(140 + by - left) + "px";
+    window.scrollBy({ top: by, behavior: "smooth" });
   }
 
   // ── the composer (ItemComposer.js) ──
@@ -755,14 +914,14 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     function sync() {
       var v = input.value;
       bar.classList.toggle("empty", !v.trim());
-      var on = document.activeElement === input || !!v;
+      var on = document.activeElement === input || !!v || !!ctl.ghost.held; // (held: the ＋ is carrying it)
       ctl.ghost.text = v;
       if (on !== ctl.ghost.on) { ctl.ghost.on = on; drawRows(ctl); }
-      else if (on) { var g = ctl.card && ctl.card.querySelector(".r.g .gt"); if (g) { g.className = "gt" + (v ? "" : " ph"); g.innerHTML = v ? esc(v) + '<span class="caret"></span>' : '<span class="caret"></span>New item'; } }
+      else if (on) { var g = ctl.card && ctl.card.querySelector(".r.g .gt"); if (g) { stale(g.closest(".r")); g.className = "gt" + (v ? "" : " ph"); g.innerHTML = v ? esc(v) + '<span class="caret"></span>' : '<span class="caret"></span>New item'; } }
     }
     function add(header) {
       var text = input.value.replace(/\s+/g, " ").trim();
-      if (!text) return;
+      if (!text || busy.drag) return;
       act(function () {
         // The app's addItem / addHeader (CDM 672-697): an item lands at the
         // ghost; a header at the ghost only if it was dragged somewhere, else
@@ -781,13 +940,93 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     }
     input.addEventListener("input", sync);
     input.addEventListener("focus", function () { bar.classList.add("focus"); sync(); });
-    input.addEventListener("blur", function () { bar.classList.remove("focus"); setTimeout(sync, 0); });
+    input.addEventListener("blur", function () { bar.classList.remove("focus"); ctl.ghost.held = false; if (ctl === mainCtl) $("sheet").style.paddingBottom = ""; setTimeout(sync, 0); });
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); add(false); } });
-    bar.querySelector(".plus").addEventListener("mousedown", function (e) { e.preventDefault(); });
     bar.querySelector(".hchip").addEventListener("mousedown", function (e) { e.preventDefault(); });
-    bar.querySelector(".plus").addEventListener("click", function () { add(false); });
+    plusHold(ctl, bar, input, sync, function () { if (input.value.trim()) add(false); else input.focus(); });
     bar.querySelector(".hchip").addEventListener("click", function () { add(true); });
     return { el: bar, input: input };
+  }
+
+  // ── the list's emoji + color (Dec 16 — ListIconPicker.js) ──
+  // The page opens in the look its owner gave it in the app (S.look —
+  // utils/linkLook). Tap the circle to pick your own: like in the app, it's
+  // only yours — kept in this browser, nobody else's list changes.
+  //   mine = { emoji?, color? } ("" emoji = the title's letter)
+  var LOOK_KEY = "quick-look-" + token;
+  var mine = {};
+  try { mine = JSON.parse(store(LOOK_KEY) || "{}") || {}; } catch (e) { mine = {}; }
+  function lookNow() {
+    var owners = (S && S.look) || {};
+    var color = mine.color || owners.color;
+    return { emoji: mine.emoji !== undefined ? mine.emoji : owners.emoji || "", color: /^#[0-9a-f]{6}$/i.test(color || "") ? color.toUpperCase() : QC.cardAccent(null) };
+  }
+  function paintLook() {
+    var look = lookNow(), root = document.documentElement.style;
+    root.setProperty("--accent", look.color);
+    ["0a", "14", "55", "88"].forEach(function (a) { root.setProperty("--a" + a, look.color + a); });
+    var el = $("letter"); if (el) el.textContent = look.emoji || QC.initialOf(S.title);
+    if (picker) picker.paint(look);
+  }
+  function setMine(patch) {
+    Object.assign(mine, patch);
+    store(LOOK_KEY, JSON.stringify(mine));
+    paintLook();
+    replay($("letter"), "pop");
+  }
+  var picker = null; // the open one
+  function wireIcon() {
+    var icon = $("icon"), input = $("iconIn");
+    // A tap on the circle, the colors or the emojis keeps the keyboard up.
+    function keep(el) { el.addEventListener("mousedown", function (e) { e.preventDefault(); }); }
+    keep(icon);
+    icon.addEventListener("click", function () { if (picker) input.blur(); else { input.focus({ preventScroll: true }); openPicker(); } });
+    icon.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); icon.click(); } });
+    // It always holds one invisible letter, so a Backspace shows up as a
+    // change on every phone's keyboard: "take the icon off".
+    var BLANK = "\u200B";
+    function reset() { input.value = BLANK; try { input.setSelectionRange(1, 1); } catch (e) { /* ok */ } }
+    input.addEventListener("focus", reset);
+    input.addEventListener("input", function (e) {
+      if (e.isComposing) return;
+      var v = input.value;
+      if (v === "") { if (lookNow().emoji) setMine({ emoji: "" }); }
+      else { var g = QC.lastGlyph(v.split(BLANK).join("")); if (g) setMine({ emoji: g }); }
+      reset();
+    });
+    input.addEventListener("compositionend", function () { var g = QC.lastGlyph(input.value.split(BLANK).join("")); if (g) setMine({ emoji: g }); reset(); });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); input.blur(); } });
+    // The keyboard put away, or a tap anywhere else → closed.
+    input.addEventListener("blur", function () { setTimeout(function () { if (document.activeElement !== input && picker) picker.close(); }, 0); });
+    function openPicker() {
+      var strip = document.createElement("div"); strip.className = "strip";
+      strip.innerHTML = QC.PICK_COLORS.map(function (c, i) { return '<button type="button" class="cdot" data-c="' + c + '" style="background:' + c + ";animation-delay:" + i * 28 + 'ms" aria-label="Color ' + (i + 1) + '"></button>'; }).join("");
+      var bar = document.createElement("div"); bar.className = "ebar";
+      bar.innerHTML = QC.EVERYDAY_EMOJIS.map(function (e) { return '<button type="button" data-e="' + e + '" aria-label="Use ' + e + '">' + e + "</button>"; }).join("");
+      keep(strip); keep(bar);
+      strip.addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (b) setMine({ color: b.dataset.c }); });
+      bar.addEventListener("click", function (e) { var b = e.target.closest("[data-e]"); if (b) setMine({ emoji: b.dataset.e }); });
+      picker = {
+        paint: function (look) {
+          Array.prototype.forEach.call(strip.children, function (b) { var on = b.dataset.c === look.color; b.classList.toggle("on", on); b.textContent = on ? "✓" : ""; });
+          Array.prototype.forEach.call(bar.children, function (b) { b.classList.toggle("on", b.dataset.e === look.emoji); });
+        },
+        close: function () {
+          picker = null;
+          strip.remove(); bar.remove(); icon.classList.remove("on");
+          $("composer").classList.toggle("hidden", !canEdit());
+        },
+      };
+      icon.classList.add("on");
+      $("titleRow").insertAdjacentElement("afterend", strip);
+      $("composer").classList.add("hidden"); // (the emojis take its place)
+      document.body.appendChild(bar);
+      picker.paint(lookNow());
+      // Both rows open on the picked one.
+      var c = strip.querySelector(".on"), m = bar.querySelector(".on");
+      if (c && c.offsetLeft + 28 > strip.clientWidth) strip.scrollLeft = c.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + 14;
+      if (m) { var at = Array.prototype.indexOf.call(bar.children, m); if (at >= 5) bar.scrollLeft = (at - 2) * 42; }
+    }
   }
 
   // ── the page ──
@@ -816,8 +1055,11 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     // (checklist access, ship 2: in the app everyone's name for it is their
     // own, so a guest renaming it would change the owner's).
     var tr = $("titleRow");
-    tr.innerHTML = (view ? "" : '<div class="icon"><i id="letter"></i></div>') + '<div class="titleTxt" id="ttext"></div>';
+    if (picker) picker.close();
+    tr.innerHTML = (view ? "" : '<div class="icon" id="icon" role="button" tabindex="0" aria-label="List icon. Tap, then pick an emoji and a color."><i id="letter"></i><b aria-hidden="true">✏️</b>' +
+      '<input class="iconIn" id="iconIn" tabindex="-1" aria-hidden="true" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>') + '<div class="titleTxt" id="ttext"></div>';
     if (!view) {
+      wireIcon();
       mainComposer = composer(mainCtl, "Add an item…");
       $("composer").firstChild.innerHTML = ""; $("composer").firstChild.appendChild(mainComposer.el);
     }
@@ -827,6 +1069,7 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
   var lastDone = -1;
   function render(before) {
     if (!S || S.off) {
+      if (picker) picker.close();
       built = false; $("composer").classList.add("hidden");
       $("sheet").innerHTML = '<div class="grab"></div><div class="msg"><div class="big">🔗</div><h1>This link is off</h1><p>Whoever sent it turned it off. Ask them for a new one.</p></div><div class="brand">QUICK</div>';
       return;
@@ -837,7 +1080,7 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     $("htitle").textContent = view ? "Checklist" : "Edit Checklist";
     $("who").textContent = S.host ? "Shared by " + firstName(S.host) : "";
     $("ttext").textContent = S.title;
-    if (!view) $("letter").textContent = QC.initialOf(S.title);
+    paintLook();
     var real = QC.countableItems(items);
     var done = real.filter(function (i) { return i.completed; }).length;
     var full = QC.isListComplete(items);
@@ -1004,27 +1247,54 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
       if (page) return drawStepPage(it);
       var d = stepsDone(it);
       var steps = (it.subItems || []).length;
+      // Built once; after that only what changed is redrawn (Dec 16 — every
+      // tick built the whole sheet again, twice: the rows and Done's ✓ blinked).
+      var kind = ["item", view, canTick(), !!steps, view && it.highlighted, view && (it.notes || "")].join("|");
+      if (b._kind === kind && b.querySelector("#iname")) {
+        setText(b.querySelector("#iname"), it.text);
+        paintStar(b.querySelector("#istar"), it.highlighted);
+        var sl = b.querySelector("#slabel"); if (sl) setText(sl, "Sub-items  (" + d.done + "/" + d.total + ")");
+        stepBar(b.querySelector("#sprog"), d, view);
+        if (!view && pad && pad.text() !== (it.notes || "")) freshPad();
+        if (stepCtl.card) drawRows(stepCtl, measure(stepCtl));
+        drawFoot();
+        return;
+      }
+      b._kind = kind;
       b.innerHTML =
         '<div class="ihead"><h2 id="iname"></h2>' +
         (view ? (it.highlighted ? '<span class="stog on">★</span>' : "") : '<button class="stog' + (it.highlighted ? " on" : "") + '" id="istar" aria-label="Star">' + (it.highlighted ? "★" : "☆") + '</button>') +
         '<button class="dpill" id="idone"><i>✓</i><span>Done</span></button></div>' +
         '<div id="padslot"></div>' +
         (view && !steps ? "" :
-          '<div id="subs"><div class="flabel">Sub-items  (' + d.done + "/" + d.total + ')</div>' +
-          (d.total && (canTick() || !view) ? '<div class="prog' + (d.done === d.total ? " full" : "") + '"><div class="track"><div class="fill" style="width:' + Math.round(d.done * 100 / d.total) + '%"></div></div><div class="pill">' + (d.done === d.total ? "🎉 Done" : d.done + "/" + d.total) + '</div></div>' : "") +
+          '<div id="subs"><div class="flabel" id="slabel">Sub-items  (' + d.done + "/" + d.total + ')</div><div id="sprog"></div>' +
           (view ? "" : steps ? '<div class="chips"><span>📝 Tap for notes</span><span>✏️ Hold to rename</span></div>' : '<div class="dashed" id="breakup">🪜  Break this item into smaller steps</div>') +
           '<div class="card steps" id="scard"></div></div>') +
         (view && !steps && !it.notes ? '<p class="emptyMsg">Nothing more on this one.</p>' : "");
       b.querySelector("#iname").textContent = it.text;
+      stepBar(b.querySelector("#sprog"), d, view);
       // ★ here just stars it (the app's StarToggle → onUpdate({ highlighted })).
       var star = b.querySelector("#istar");
       if (star) star.addEventListener("click", function () { var me = this; act(function () { touched.star = true; setItem(id, { highlighted: !itemOf(id).highlighted }); replay(me, "pop"); }); });
       b.querySelector("#idone").addEventListener("click", function () { if (pad) pad.save(); s.close(); });
-      pad = notesPad(b.querySelector("#padslot"), function () { return itemOf(id).notes || ""; }, function (v) { touched.notes = true; setItem(id, { notes: v }); }, setWriting);
+      freshPad();
       stepCtl.card = b.querySelector("#scard");
       if (stepCtl.card) { wireCardOnce(stepCtl); drawRows(stepCtl); }
       var bu = b.querySelector("#breakup"); if (bu) bu.addEventListener("click", function () { stepComposer && stepComposer.input.focus(); });
       drawFoot();
+    }
+    function freshPad() { pad = notesPad(s.body.querySelector("#padslot"), function () { return (itemOf(id) || {}).notes || ""; }, function (v) { touched.notes = true; setItem(id, { notes: v }); }, setWriting); }
+    function setText(el, t) { if (el && el.textContent !== t) el.textContent = t; }
+    function paintStar(el, on) { if (!el) return; el.classList.toggle("on", !!on); setText(el, on ? "★" : "☆"); }
+    // The sub-items' progress bar (shown with at least one real one).
+    function stepBar(slot, d, view) {
+      if (!slot) return;
+      if (!d.total || !(canTick() || !view)) { slot.innerHTML = ""; return; }
+      if (!slot.firstChild) slot.innerHTML = '<div class="prog"><div class="track"><div class="fill"></div></div><div class="pill"></div></div>';
+      var full = d.done === d.total;
+      slot.firstChild.classList.toggle("full", full);
+      slot.querySelector(".fill").style.width = Math.round(d.done * 100 / d.total) + "%";
+      setText(slot.querySelector(".pill"), full ? "🎉 Done" : d.done + "/" + d.total);
     }
     // The add bar — the item's page only (not a step's page), and only for
     // someone who can change it.
@@ -1067,6 +1337,15 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
       var st = (it.subItems || []).filter(function (x) { return x.id === page; })[0];
       if (!st) { page = null; return draw(); }
       var b = s.body, view = !canEdit();
+      var kind = ["step", page, view, view && st.highlighted, view && (st.notes || "")].join("|");
+      if (b._kind === kind && b.querySelector("#sname")) {
+        setText(b.querySelector("#sname"), st.text);
+        paintStar(b.querySelector("#sstar"), st.highlighted);
+        if (!view && pad && pad.text() !== (st.notes || "")) freshStepPad();
+        if (!writing) s.foot.innerHTML = "";
+        return;
+      }
+      b._kind = kind;
       b.innerHTML = '<div class="ihead"><h2 id="sname"></h2>' +
         (view ? (st.highlighted ? '<span class="stog on">★</span>' : "") : '<button class="stog' + (st.highlighted ? " on" : "") + '" id="sstar" aria-label="Star">' + (st.highlighted ? "★" : "☆") + '</button>') +
         '<button class="dpill" id="sdone"><i>✓</i><span>Done</span></button></div><div id="padslot"></div>';
@@ -1077,11 +1356,15 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
         act(function () { stepCtl.set(QC.starAndFloat(stepCtl.get(), page)); replay(me, "pop"); });
       });
       b.querySelector("#sdone").addEventListener("click", function () { closeStepPage(false); });
-      pad = notesPad(b.querySelector("#padslot"),
-        function () { var x = (itemOf(id).subItems || []).filter(function (y) { return y.id === page; })[0]; return (x && x.notes) || ""; },
-        function (v) { stepCtl.set(stepCtl.get().map(function (y) { return y.id === page ? Object.assign({}, y, { notes: v }) : y; })); },
-        setWriting);
+      freshStepPad();
       if (!writing) { s.foot.innerHTML = ""; }
+    }
+    function freshStepPad() {
+      var mineId = page;
+      pad = notesPad(s.body.querySelector("#padslot"),
+        function () { var x = ((itemOf(id) || {}).subItems || []).filter(function (y) { return y.id === mineId; })[0]; return (x && x.notes) || ""; },
+        function (v) { stepCtl.set(stepCtl.get().map(function (y) { return y.id === mineId ? Object.assign({}, y, { notes: v }) : y; })); },
+        setWriting);
     }
   }
   // The step card's taps are wired once per card element.
@@ -1096,7 +1379,7 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     if (view) {
       slot.innerHTML = text ? '<div class="nlabel"><b>NOTES</b></div><div class="paper"><div class="vnote"></div></div>' : "";
       if (text) slot.querySelector(".vnote").textContent = text;
-      return { save: function () {}, drop: function () {}, bullet: function () {} };
+      return { text: function () { return text; }, save: function () {}, drop: function () {}, bullet: function () {} };
     }
     slot.innerHTML = '<div class="nlabel"><b>NOTES</b><em class="hidden">✏️  Done saves</em></div>' +
       '<div class="paper"><div class="mirror"></div><textarea spellcheck="true" maxlength="4000"></textarea></div>';
@@ -1159,6 +1442,7 @@ var QC=(()=>{var x=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exp
     });
     paint();
     return {
+      text: function () { return state.text; },
       save: function () { ta.blur(); },
       drop: function () { dropped = true; ta.blur(); },
       bullet: function () { state.sel = { start: ta.selectionStart, end: ta.selectionEnd }; apply(QC.cycleBullet(state)); ta.focus(); },
